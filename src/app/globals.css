@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --color-cream: #fff8ef;
+  --color-ink: #2b2140;
+  --color-muted: #6b6280;
+  --color-brand: #7c5cff;
+  --color-brand-dark: #5b3fe0;
+  --color-coral: #ff7a6b;
+  --color-sun: #ffd166;
+  --color-mint: #3ecfa5;
+  --color-sky: #5ab8ff;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  background-image:
+    radial-gradient(circle at 8% 12%, #ffe1d6 0, transparent 28%),
+    radial-gradient(circle at 92% 8%, #e4dcff 0, transparent 26%),
+    radial-gradient(circle at 85% 90%, #d6f5ea 0, transparent 26%);
+  background-attachment: fixed;
+}
+
+@utility card { @apply rounded-3xl bg-white/90 p-6 shadow-[0_6px_0_0_rgba(43,33,64,0.08)] ring-1 ring-black/5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 font-extrabold transition active:translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none cursor-pointer; }
+@utility btn-primary { @apply btn bg-brand text-white shadow-[0_4px_0_0_var(--color-brand-dark)] hover:brightness-110; }
+@utility btn-soft { @apply btn bg-white text-ink ring-2 ring-ink/10 hover:ring-brand/50; }
+@utility btn-coral { @apply btn bg-coral text-white shadow-[0_4px_0_0_#d9574a] hover:brightness-105; }
+@utility input { @apply w-full rounded-2xl border-2 border-ink/10 bg-white px-4 py-2.5 outline-none transition focus:border-brand; }
+@utility label { @apply mb-1 block text-sm font-extrabold; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold; }
+@utility error-box { @apply rounded-2xl bg-coral/15 px-4 py-3 font-semibold text-[#b33a2e]; }
+
+/* Avatar-Bewegungen: Geschwindigkeit hängt an der Intensität (--nja-speed). */
+.nja-anim { transform-box: fill-box; transform-origin: 50% 90%; animation-duration: var(--nja-speed, 1.2s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.nja-idle { animation-name: nja-breathe; animation-duration: 3s; }
+.nja-neugierig { animation-name: nja-tilt; }
+.nja-unsicher { animation-name: nja-sway; }
+.nja-gestresst { animation-name: nja-shake; animation-duration: calc(var(--nja-speed) / 3); }
+.nja-frustriert { animation-name: nja-tremble; animation-duration: calc(var(--nja-speed) / 2); }
+.nja-ueberfordert { animation-name: nja-wobble; }
+.nja-motiviert { animation-name: nja-bounce; }
+.nja-float { animation: nja-floaty 2s ease-in-out infinite; }
+.nja-drip { animation: nja-floaty 1.2s ease-in-out infinite reverse; }
+.nja-steam { animation: nja-floaty 1.6s ease-in-out infinite; opacity: .9; }
+.nja-twinkle { animation: nja-blink 1.4s ease-in-out infinite; }
+.nja-orbit { transform-origin: 60px 20px; animation: nja-spin 3s linear infinite; }
+
+@keyframes nja-breathe { 50% { transform: scale(1.03, 0.98); } }
+@keyframes nja-tilt { 50% { transform: rotate(-7deg); } }
+@keyframes nja-sway { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes nja-shake { 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
+@keyframes nja-tremble { 50% { transform: scale(1.03) translateY(-1px); } }
+@keyframes nja-wobble { 25% { transform: rotate(-6deg) scale(0.98); } 75% { transform: rotate(6deg) scale(1.02); } }
+@keyframes nja-bounce { 50% { transform: translateY(-6px) scale(1.02, 0.98); } }
+@keyframes nja-floaty { 50% { transform: translateY(-4px); } }
+@keyframes nja-blink { 50% { opacity: .25; } }
+@keyframes nja-spin { to { transform: rotate(360deg); } }
+@keyframes nja-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+.pop-in { animation: nja-pop .45s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nja-anim, .nja-float, .nja-drip, .nja-steam, .nja-twinkle, .nja-orbit, .pop-in { animation: none !important; }
+}
