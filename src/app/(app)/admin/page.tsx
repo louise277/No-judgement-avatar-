@@ -14,23 +14,23 @@ export default async function AdminPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-3xl font-black">Betrieb 🛠️</h1>
-        <p className="mt-1 text-muted">Nur für Betreiber:innen. E-Mail-Adressen stehen hier bewusst ohne Avatar und Fantasienamen.</p>
+        <h1 className="text-5xl font-extrabold">Betrieb</h1>
+        <p className="mt-2 text-muted">Nur für Betreiber:innen. E-Mail-Adressen stehen hier bewusst ohne Avatar und Fantasienamen.</p>
       </div>
 
       <section className="card">
-        <h2 className="mb-1 text-xl font-black">Kolleg:innen einladen</h2>
+        <h2 className="mb-1 text-2xl font-bold">Kolleg:innen einladen</h2>
         <p className="mb-4 text-sm text-muted">Erstelle pro Person einen Link und schick ihn per Mail oder Chat.</p>
         <InviteForm />
       </section>
 
       <section className="card">
-        <h2 className="mb-3 text-xl font-black">Meldungen {reports.length > 0 && <span className="chip bg-coral text-white">{reports.length}</span>}</h2>
-        {reports.length === 0 && <p className="text-muted">Keine offenen Meldungen. 🌈</p>}
+        <h2 className="mb-3 text-2xl font-bold">Meldungen {reports.length > 0 && <span className="chip bg-cherry text-white">{reports.length}</span>}</h2>
+        {reports.length === 0 && <p className="text-muted">Keine offenen Meldungen.</p>}
         <div className="space-y-3">
           {reports.map((r) => (
-            <div key={r.id} className="rounded-2xl bg-coral/10 p-4">
-              <p className="text-sm font-bold">Grund: {r.reason}</p>
+            <div key={r.id} className="rounded-2xl bg-cherry/8 p-4">
+              <p className="text-sm font-semibold">Grund: {r.reason}</p>
               <p className="mt-1 text-sm text-muted">{r.answerId ? "Antwort" : "Frage"} zu „{r.questionTitle}“</p>
               <blockquote className="mt-2 rounded-xl bg-white p-3 text-sm whitespace-pre-wrap">{r.content}</blockquote>
               <div className="mt-3 flex gap-2">
@@ -43,24 +43,24 @@ export default async function AdminPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-3 text-xl font-black">Konten ({accounts.length})</h2>
+        <h2 className="mb-3 text-2xl font-bold">Konten ({accounts.length})</h2>
         <table className="w-full text-sm">
           <thead><tr className="text-left text-muted"><th className="py-1">E-Mail</th><th>Rollen</th><th>Aktionen</th></tr></thead>
           <tbody>
             {accounts.map((a) => (
               <tr key={a.id} className="border-t border-black/5 align-top">
-                <td className="py-2 pr-3 font-semibold">{a.email}</td>
-                <td className="py-2 pr-3">{a.isOperator && <span className="chip mr-1 bg-ink text-white">Betrieb</span>}{a.isHr && <span className="chip bg-sun/60">HR</span>}</td>
+                <td className="py-2 pr-3 font-medium">{a.email}</td>
+                <td className="py-2 pr-3">{a.isOperator && <span className="chip mr-1 bg-ink text-white">Betrieb</span>}{a.isHr && <span className="chip bg-butter">HR</span>}</td>
                 <td className="flex flex-wrap items-center gap-3 py-2">
                   <form action={setHrAction}>
                     <input type="hidden" name="userId" value={a.id} /><input type="hidden" name="hr" value={a.isHr ? "0" : "1"} />
-                    <button className="text-xs font-bold text-brand hover:underline">{a.isHr ? "HR entziehen" : "HR geben"}</button>
+                    <button className="text-xs font-semibold text-cobalt hover:underline">{a.isHr ? "HR entziehen" : "HR geben"}</button>
                   </form>
                   <div><ResetLinkForm userId={a.id} /></div>
                   {a.id !== me.id && (
                     <form action={deleteAccountAction}>
                       <input type="hidden" name="userId" value={a.id} />
-                      <button className="text-xs font-bold text-coral hover:underline" title="Löscht das Konto mit allen Fragen und Antworten">Löschen</button>
+                      <button className="text-xs font-semibold text-cherry hover:underline" title="Löscht das Konto mit allen Fragen und Antworten">Löschen</button>
                     </form>
                   )}
                 </td>
@@ -71,18 +71,18 @@ export default async function AdminPage() {
       </section>
 
       <section className="card space-y-4">
-        <h2 className="text-xl font-black">Themen</h2>
-        <div className="space-y-2">{topics.map((t) => <RenameTopicForm key={t.id} id={t.id} name={t.name} emoji={t.emoji} />)}</div>
+        <h2 className="text-2xl font-bold">Themen</h2>
+        <div className="space-y-2">{topics.map((t) => <RenameTopicForm key={t.id} id={t.id} name={t.name} icon={t.icon} />)}</div>
         <AddTopicForm />
       </section>
 
       <section className="card">
-        <h2 className="mb-1 text-xl font-black">Beispielinhalte</h2>
+        <h2 className="mb-1 text-2xl font-bold">Beispielinhalte</h2>
         <p className="mb-4 text-sm text-muted">Ausgedachte Fragen und Antworten, damit das Board beim Start nicht leer ist. Sie zählen nicht im HR-Dashboard.</p>
         <form action={sampleContentAction}>
           <input type="hidden" name="mode" value={samples ? "remove" : "load"} />
           <button className={samples ? "btn-coral" : "btn-soft"}>{samples ? "Beispielinhalte entfernen" : "Beispielinhalte einspielen"}</button>
-          {samples && <Link href="/board" className="ml-4 text-sm font-bold text-brand underline">Im Board ansehen</Link>}
+          {samples && <Link href="/board" className="ml-4 text-sm font-semibold text-cobalt underline">Im Board ansehen</Link>}
         </form>
       </section>
     </div>

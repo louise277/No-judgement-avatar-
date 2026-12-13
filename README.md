@@ -10,7 +10,7 @@ nur anonyme Trends.
 | Bereich | Funktionen |
 |---|---|
 | Konto | Einladungslink → Registrierung mit E-Mail + Passwort, Login, Passwort-Reset-Link |
-| Avatar | Baukasten (Figur, Augen, Extra, Farbe), zufälliger Fantasiename |
+| Avatar | Vogel-Baukasten (8 Vogelarten, Gefieder, Hintergrund, Kopffedern, Extra), Gefühl sichtbar im Gesicht, zufälliger Fantasiename |
 | Fragen | Thema, Emotion + Intensität (Avatar zeigt sie), Schutzcheck gegen Hinweise auf die eigene Person |
 | Wohin | Öffentliches Board **oder** privat an 1–3 vorgeschlagene Expert:innen (über Themen) |
 | Helfen | Antworten/Chat, „Hat mir geholfen“, Punkte, Level, Abzeichen, öffentliches Profil |

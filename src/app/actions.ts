@@ -183,14 +183,14 @@ export async function deleteAccountAction(fd: FormData) {
 
 export async function addTopicAction(_: FormState, fd: FormData): Promise<FormState> {
   await requireOperator();
-  const result = await attempt(async () => topicsSvc.addTopic(await getDb(), str(fd, "name"), str(fd, "emoji")));
+  const result = await attempt(async () => topicsSvc.addTopic(await getDb(), str(fd, "name"), str(fd, "icon")));
   revalidatePath("/", "layout");
   return result.error ? result : { message: "Thema hinzugefügt." };
 }
 
 export async function renameTopicAction(_: FormState, fd: FormData): Promise<FormState> {
   await requireOperator();
-  const result = await attempt(async () => topicsSvc.renameTopic(await getDb(), num(fd, "id"), str(fd, "name"), str(fd, "emoji")));
+  const result = await attempt(async () => topicsSvc.renameTopic(await getDb(), num(fd, "id"), str(fd, "name"), str(fd, "icon")));
   revalidatePath("/", "layout");
   return result.error ? result : { message: "Gespeichert." };
 }

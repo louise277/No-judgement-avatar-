@@ -37,7 +37,7 @@ export async function getProfile(db: Db, nickname: string) {
     .where(and(eq(answers.authorId, u.id), eq(answers.hidden, false), eq(questions.visibility, "public")));
   const [{ helpful }] = await db.select({ helpful: count() }).from(answers)
     .where(and(eq(answers.authorId, u.id), eq(answers.helpful, true)));
-  const helperTopicRows = await db.select({ name: schema.topics.name, emoji: schema.topics.emoji })
+  const helperTopicRows = await db.select({ name: schema.topics.name, icon: schema.topics.icon })
     .from(schema.helperTopics).innerJoin(schema.topics, eq(schema.topics.id, schema.helperTopics.topicId))
     .where(eq(schema.helperTopics.userId, u.id));
   // Die Profilseite zeigt nur, wobei jemand hilft – nie, welche Fragen die Person gestellt hat.

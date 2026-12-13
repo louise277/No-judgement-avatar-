@@ -9,7 +9,7 @@ export default async function SetupPage() {
   if (await hasAnyUser(await getDb())) redirect("/login");
   return (
     <>
-      <h1 className="mb-1 text-2xl font-black">Einrichtung 🛠️</h1>
+      <h1 className="mb-1 text-3xl font-bold">Einrichtung</h1>
       <p className="mb-6 text-muted">Lege das erste Konto an. Es wird Betreiber-Konto und kann Kolleg:innen einladen.</p>
       <SetupForm />
     </>

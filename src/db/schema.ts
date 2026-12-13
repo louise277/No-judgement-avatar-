@@ -37,7 +37,10 @@ export const tokens = pgTable("tokens", {
 export const topics = pgTable("topics", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
+  /** Veraltet (V1): Emoji wird nicht mehr angezeigt. */
   emoji: text("emoji").notNull().default("💡"),
+  /** Icon-Schlüssel aus lib/icons.tsx (TOPIC_ICONS). */
+  icon: text("icon").notNull().default("lightbulb"),
 });
 
 /** Themen, bei denen jemand gern hilft (für Expert:innen-Vorschläge). */

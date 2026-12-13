@@ -9,8 +9,8 @@ export default async function HelpTopicsPage() {
   const [topics, selected] = await Promise.all([listTopics(db), getHelperTopicIds(db, user.id)]);
   return (
     <div className="max-w-3xl">
-      <h1 className="text-3xl font-black">Wobei ich helfe 🤝</h1>
-      <p className="mt-1 mb-6 text-muted">
+      <h1 className="text-5xl font-extrabold">Wobei ich helfe</h1>
+      <p className="mt-2 mb-8 text-muted">
         Wähle Themen, bei denen du dich auskennst. Wer privat fragt, bekommt dich dann als Expert:in vorgeschlagen.
         Diese Themen stehen auch in deinem Profil.
       </p>

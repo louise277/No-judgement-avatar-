@@ -16,3 +16,16 @@ describe("Schutzcheck", () => {
     expect(checkPrivacy("Wie lege ich im CRM eine Rückruf-Aufgabe an? Ich finde die Funktion nicht.")).toEqual([]);
   });
 });
+
+import { normalizeAvatar, parseAvatar, DEFAULT_AVATAR } from "@/lib/avatar";
+
+describe("Vogel-Avatare", () => {
+  it("wandelt alte V1-Avatare in einen gültigen Vogel um", () => {
+    expect(normalizeAvatar({ shape: "cat", color: "#ffb347", eyes: "big", accessory: "glasses" })).toEqual({ ...DEFAULT_AVATAR, accessory: "glasses" });
+    expect(normalizeAvatar(null)).toEqual(DEFAULT_AVATAR);
+  });
+  it("akzeptiert nur erlaubte Bausteine", () => {
+    expect(parseAvatar({ bird: "eule", plumage: "natur", bg: "#0212EE", head: "none", accessory: "scarf" })).not.toBeNull();
+    expect(parseAvatar({ bird: "adler", plumage: "natur", bg: "#0212EE", head: "none", accessory: "scarf" })).toBeNull();
+  });
+});

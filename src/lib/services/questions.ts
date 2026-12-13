@@ -59,7 +59,7 @@ export async function suggestExperts(db: Db, topicId: number, excludeUserId: num
 const questionCard = {
   id: questions.id, title: questions.title, emotion: questions.emotion, intensity: questions.intensity,
   visibility: questions.visibility, solved: questions.solved, createdAt: questions.createdAt,
-  topicId: questions.topicId, topicName: topics.name, topicEmoji: topics.emoji,
+  topicId: questions.topicId, topicName: topics.name, topicIcon: topics.icon,
   nickname: users.nickname, avatar: users.avatar,
   answerCount: sql<number>`(select count(*)::int from ${answers} a where a.question_id = ${questions.id} and not a.hidden)`,
 };

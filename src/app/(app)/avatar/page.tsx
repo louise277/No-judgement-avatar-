@@ -1,16 +1,17 @@
 import { requireUser } from "@/lib/auth";
 import { AvatarBuilder } from "@/components/AvatarBuilder";
 import { newNicknameAction } from "@/app/actions";
+import { Dices } from "lucide-react";
 
 export default async function AvatarPage() {
   const user = await requireUser({ allowNoAvatar: true });
   return (
     <div>
-      <h1 className="text-3xl font-black">{user.avatar ? "Avatar anpassen" : "Bau dir deinen Avatar 🎨"}</h1>
-      <div className="mt-2 mb-6 max-w-2xl text-muted">
-        Dein Avatar ist dein Gesicht im Tool. Niemand sieht deinen echten Namen – auch HR nicht.
+      <h1 className="text-5xl font-extrabold">{user.avatar ? "Avatar anpassen" : "Wähle deinen Vogel"}</h1>
+      <div className="mt-3 mb-8 max-w-2xl text-muted">
+        Dein Vogel ist dein Gesicht im Tool. Niemand sieht deinen echten Namen – auch HR nicht.
         Dein Fantasiename gefällt dir nicht?{" "}
-        <form action={newNicknameAction} className="inline"><button className="font-bold text-brand underline">Neuen Namen würfeln 🎲</button></form>
+        <form action={newNicknameAction} className="inline"><button className="inline-flex items-center gap-1 font-semibold text-cobalt underline"><Dices className="size-4" aria-hidden />Neuen Namen würfeln</button></form>
       </div>
       <AvatarBuilder initial={user.avatar} nickname={user.nickname} isNew={!user.avatar} />
     </div>

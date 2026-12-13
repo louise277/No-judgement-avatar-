@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { answerAction, reportAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "./forms/SubmitButton";
+import { Flag } from "lucide-react";
 
 export function AnswerForm({ questionId, isAsker, isPrivate }: { questionId: number; isAsker: boolean; isPrivate: boolean }) {
   const [state, action] = useActionState(answerAction, {} as FormState);
@@ -19,7 +20,7 @@ export function AnswerForm({ questionId, isAsker, isPrivate }: { questionId: num
       <label className="block">
         <span className="label">{isAsker ? "Rückfrage oder Danke schreiben" : isPrivate ? "Deine Antwort (nur ihr seht diesen Chat)" : "Deine Antwort"}</span>
         <textarea name="body" className="input min-h-28" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={4000}
-          placeholder={isAsker ? "Danke! Eine Sache noch …" : "Erklär es so, wie du es dir selbst gewünscht hättest. Freundlich und ohne Wertung 💛"} />
+          placeholder={isAsker ? "Danke! Eine Sache noch …" : "Erklär es so, wie du es dir selbst gewünscht hättest. Freundlich und ohne Wertung."} />
       </label>
       {state.error && <p className="error-box">{state.error}</p>}
       <SubmitButton disabled={body.trim().length < 2}>{isAsker ? "Senden" : "Antwort senden"}</SubmitButton>
@@ -30,8 +31,8 @@ export function AnswerForm({ questionId, isAsker, isPrivate }: { questionId: num
 export function ReportButton({ questionId, answerId }: { questionId?: number; answerId?: number }) {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState(reportAction, {} as FormState);
-  if (state.message) return <span className="text-xs font-bold text-mint">{state.message}</span>;
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-xs font-bold text-muted hover:text-coral">⚑ Melden</button>;
+  if (state.message) return <span className="text-xs font-semibold text-cobalt">{state.message}</span>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-cherry"><Flag className="size-3" aria-hidden />Melden</button>;
   return (
     <form action={action} className="flex w-full flex-wrap items-center gap-2 text-sm">
       {questionId && <input type="hidden" name="questionId" value={questionId} />}

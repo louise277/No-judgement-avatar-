@@ -9,9 +9,9 @@ export default async function MyQuestionsPage() {
   const questions = await listMyQuestions(await getDb(), user.id);
   return (
     <div>
-      <h1 className="text-3xl font-black">Meine Fragen 🙋</h1>
+      <h1 className="text-5xl font-extrabold">Meine Fragen</h1>
       <p className="mt-1 text-muted">Nur du siehst diese Übersicht.</p>
-      <div className="mt-6 space-y-4">
+      <div className="mt-8 space-y-4">
         {questions.map((q) => <QuestionCard key={q.id} q={q} />)}
         {questions.length === 0 && (
           <div className="card text-center">

@@ -2,29 +2,32 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as schema from "@/db/schema";
 import { UserError } from "./errors";
+import { TOPIC_ICON_KEYS } from "@/lib/icons";
+
+const validIcon = (icon: string) => (TOPIC_ICON_KEYS.includes(icon) ? icon : "lightbulb");
 
 export const DEFAULT_TOPICS = [
-  { name: "Neues CRM-Tool", emoji: "🗂️" },
-  { name: "Agile Methoden & Scrum", emoji: "🔄" },
-  { name: "KI-Tools im Alltag", emoji: "🤖" },
-  { name: "Interne Prozesse", emoji: "📋" },
-  { name: "Excel & Daten", emoji: "📊" },
+  { name: "Neues CRM-Tool", icon: "database" },
+  { name: "Agile Methoden & Scrum", icon: "kanban" },
+  { name: "KI-Tools im Alltag", icon: "bot" },
+  { name: "Interne Prozesse", icon: "workflow" },
+  { name: "Excel & Daten", icon: "table" },
 ];
 
 export function listTopics(db: Db) {
   return db.select().from(schema.topics).orderBy(asc(schema.topics.name));
 }
 
-export async function addTopic(db: Db, name: string, emoji: string) {
+export async function addTopic(db: Db, name: string, icon: string) {
   const clean = name.trim();
   if (clean.length < 2 || clean.length > 60) throw new UserError("Der Themenname braucht 2 bis 60 Zeichen.");
-  await db.insert(schema.topics).values({ name: clean, emoji: emoji.trim() || "💡" }).onConflictDoNothing();
+  await db.insert(schema.topics).values({ name: clean, icon: validIcon(icon) }).onConflictDoNothing();
 }
 
-export async function renameTopic(db: Db, id: number, name: string, emoji: string) {
+export async function renameTopic(db: Db, id: number, name: string, icon: string) {
   const clean = name.trim();
   if (clean.length < 2 || clean.length > 60) throw new UserError("Der Themenname braucht 2 bis 60 Zeichen.");
-  await db.update(schema.topics).set({ name: clean, emoji: emoji.trim() || "💡" }).where(eq(schema.topics.id, id));
+  await db.update(schema.topics).set({ name: clean, icon: validIcon(icon) }).where(eq(schema.topics.id, id));
 }
 
 export async function getHelperTopicIds(db: Db, userId: number) {

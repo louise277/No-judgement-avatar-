@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { loginAction, registerAction, resetAction, setupAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "./SubmitButton";
+import { Lock } from "lucide-react";
 
 const initial: FormState = {};
 
@@ -41,7 +42,7 @@ export function RegisterForm({ token }: { token: string }) {
       <Field label="E-Mail" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <Field label="Passwort (mind. 8 Zeichen)" name="password" type="password" minLength={8} autoComplete="new-password" />
       <Field label="Passwort wiederholen" name="password2" type="password" minLength={8} autoComplete="new-password" />
-      <p className="text-sm text-muted">🔒 Deine E-Mail sehen nur die Betreiber:innen des Tools, nie deine Kolleg:innen oder HR.</p>
+      <p className="flex gap-2 text-sm text-muted"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />Deine E-Mail sehen nur die Betreiber:innen des Tools, nie deine Kolleg:innen oder HR.</p>
       <ErrorBox state={state} />
       <SubmitButton className="btn-primary w-full">Konto anlegen</SubmitButton>
     </form>

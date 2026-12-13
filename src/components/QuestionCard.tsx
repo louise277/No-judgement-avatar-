@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { CircleCheck, Lock, MessageSquare } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { EMOTIONS, INTENSITIES, isEmotion } from "@/lib/emotions";
+import { Icon, TopicIcon } from "@/lib/icons";
 import type { AvatarConfig } from "@/lib/avatar";
 
 export type QuestionCardData = {
   id: number; title: string; emotion: string; intensity: number; visibility: "public" | "private"; solved: boolean;
-  createdAt: Date; topicName: string; topicEmoji: string; nickname: string; avatar: AvatarConfig | null; answerCount: number;
+  createdAt: Date; topicName: string; topicIcon: string; nickname: string; avatar: AvatarConfig | null; answerCount: number;
 };
 
 export function timeAgo(date: Date) {
@@ -18,32 +20,39 @@ export function timeAgo(date: Date) {
   return d === 1 ? "gestern" : `vor ${d} Tagen`;
 }
 
+export function TopicChip({ name, icon }: { name: string; icon: string }) {
+  return <span className="chip bg-sand text-ink"><TopicIcon name={icon} className="size-3.5" />{name}</span>;
+}
+
 export function EmotionChip({ emotion, intensity }: { emotion: string; intensity: number }) {
   if (!isEmotion(emotion)) return null;
   const e = EMOTIONS[emotion];
   return (
-    <span className="chip" style={{ background: `${e.color}26`, color: "#2b2140" }}>
-      {e.emoji} {INTENSITIES[intensity as 1 | 2 | 3]} {e.label}
+    <span className="chip text-ink" style={{ background: `${e.color}1f` }}>
+      <span style={{ color: e.color }}><Icon name={emotion} className="size-3.5" /></span>
+      {INTENSITIES[intensity as 1 | 2 | 3]} {e.label}
     </span>
   );
 }
 
 export function QuestionCard({ q }: { q: QuestionCardData }) {
   return (
-    <Link href={`/fragen/${q.id}`} className="card flex items-start gap-4 transition hover:-translate-y-0.5 hover:ring-brand/30">
+    <Link href={`/fragen/${q.id}`} className="lift flex items-start gap-5 rounded-3xl bg-white p-5 ring-1 ring-ink/8">
       <div className="flex w-20 shrink-0 flex-col items-center text-center">
         <Avatar config={q.avatar} emotion={q.emotion} intensity={q.intensity} size={64} />
-        <span className="mt-1 line-clamp-2 text-xs font-bold text-muted">{q.nickname}</span>
+        <span className="mt-1.5 line-clamp-2 text-xs font-medium text-muted">{q.nickname}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="chip bg-black/5">{q.topicEmoji} {q.topicName}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <TopicChip name={q.topicName} icon={q.topicIcon} />
           <EmotionChip emotion={q.emotion} intensity={q.intensity} />
-          {q.visibility === "private" && <span className="chip bg-brand/10">🔒 privat</span>}
-          {q.solved && <span className="chip bg-mint/25">✅ gelöst</span>}
+          {q.visibility === "private" && <span className="chip bg-sky text-cobalt"><Lock className="size-3.5" aria-hidden />privat</span>}
+          {q.solved && <span className="chip bg-mint text-ink"><CircleCheck className="size-3.5" aria-hidden />gelöst</span>}
         </div>
-        <h3 className="mt-2 text-lg leading-snug font-black">{q.title}</h3>
-        <p className="mt-1 text-sm text-muted">{timeAgo(q.createdAt)} · {q.answerCount === 1 ? "1 Antwort" : `${q.answerCount} Antworten`}</p>
+        <h3 className="mt-2.5 text-xl leading-snug font-bold">{q.title}</h3>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+          {timeAgo(q.createdAt)} · <MessageSquare className="size-3.5" aria-hidden /> {q.answerCount === 1 ? "1 Antwort" : `${q.answerCount} Antworten`}
+        </p>
       </div>
     </Link>
   );

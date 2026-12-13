@@ -1,40 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
-  --color-cream: #fff8ef;
-  --color-ink: #2b2140;
-  --color-muted: #6b6280;
-  --color-brand: #7c5cff;
-  --color-brand-dark: #5b3fe0;
-  --color-coral: #ff7a6b;
-  --color-sun: #ffd166;
-  --color-mint: #3ecfa5;
-  --color-sky: #5ab8ff;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-poppins), sans-serif;
+  --color-cobalt: #0212EE;
+  --color-cobalt-dark: #000BA8;
+  --color-sky: #D9DBFF;
+  --color-cherry: #D20001;
+  --color-pink: #FEC6E9;
+  --color-sand: #F3F3E9;
+  --color-sand-dark: #E7E5D3;
+  --color-butter: #FFD25C;
+  --color-mint: #BFEBD9;
+  --color-ink: #0B0B2E;
+  --color-muted: #5C5F7A;
+  /* Alte Namen auf neue Farben gemappt, damit bestehende Klassen weiter funktionieren */
+  --color-brand: #0212EE;
+  --color-brand-dark: #000BA8;
+  --color-coral: #D20001;
+  --color-sun: #FFD25C;
+  --color-cream: #F3F3E9;
 }
 
-body {
-  background: var(--color-cream);
-  color: var(--color-ink);
-  background-image:
-    radial-gradient(circle at 8% 12%, #ffe1d6 0, transparent 28%),
-    radial-gradient(circle at 92% 8%, #e4dcff 0, transparent 26%),
-    radial-gradient(circle at 85% 90%, #d6f5ea 0, transparent 26%);
-  background-attachment: fixed;
-}
+body { background: var(--color-sand); color: var(--color-ink); }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
 
-@utility card { @apply rounded-3xl bg-white/90 p-6 shadow-[0_6px_0_0_rgba(43,33,64,0.08)] ring-1 ring-black/5; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 font-extrabold transition active:translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none cursor-pointer; }
-@utility btn-primary { @apply btn bg-brand text-white shadow-[0_4px_0_0_var(--color-brand-dark)] hover:brightness-110; }
-@utility btn-soft { @apply btn bg-white text-ink ring-2 ring-ink/10 hover:ring-brand/50; }
-@utility btn-coral { @apply btn bg-coral text-white shadow-[0_4px_0_0_#d9574a] hover:brightness-105; }
-@utility input { @apply w-full rounded-2xl border-2 border-ink/10 bg-white px-4 py-2.5 outline-none transition focus:border-brand; }
-@utility label { @apply mb-1 block text-sm font-extrabold; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold; }
-@utility error-box { @apply rounded-2xl bg-coral/15 px-4 py-3 font-semibold text-[#b33a2e]; }
+@utility card { @apply rounded-3xl bg-white p-6 ring-1 ring-ink/8; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer; }
+@utility btn-primary { @apply btn bg-cobalt text-white hover:bg-cobalt-dark; }
+@utility btn-soft { @apply btn bg-white text-ink ring-1 ring-ink/15 hover:ring-cobalt; }
+@utility btn-coral { @apply btn bg-cherry text-white hover:brightness-110; }
+@utility input { @apply w-full rounded-2xl border border-ink/15 bg-white px-4 py-2.5 outline-none transition focus:border-cobalt focus:ring-2 focus:ring-cobalt/20; }
+@utility label { @apply mb-1.5 block text-sm font-semibold; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium; }
+@utility error-box { @apply rounded-2xl bg-cherry/10 px-4 py-3 font-medium text-cherry; }
 
 /* Avatar-Bewegungen: Geschwindigkeit hängt an der Intensität (--nja-speed). */
-.nja-anim { transform-box: fill-box; transform-origin: 50% 90%; animation-duration: var(--nja-speed, 1.2s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.nja-anim { transform-box: fill-box; transform-origin: 50% 100%; animation-duration: var(--nja-speed, 1.2s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 .nja-idle { animation-name: nja-breathe; animation-duration: 3s; }
 .nja-neugierig { animation-name: nja-tilt; }
 .nja-unsicher { animation-name: nja-sway; }
@@ -46,7 +48,7 @@ body {
 .nja-drip { animation: nja-floaty 1.2s ease-in-out infinite reverse; }
 .nja-steam { animation: nja-floaty 1.6s ease-in-out infinite; opacity: .9; }
 .nja-twinkle { animation: nja-blink 1.4s ease-in-out infinite; }
-.nja-orbit { transform-origin: 60px 20px; animation: nja-spin 3s linear infinite; }
+.nja-orbit { transform-origin: 60px 22px; animation: nja-spin 3s linear infinite; }
 
 @keyframes nja-breathe { 50% { transform: scale(1.03, 0.98); } }
 @keyframes nja-tilt { 50% { transform: rotate(-7deg); } }
@@ -60,7 +62,12 @@ body {
 @keyframes nja-spin { to { transform: rotate(360deg); } }
 @keyframes nja-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 .pop-in { animation: nja-pop .45s ease-out both; }
+@keyframes nja-rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rise-in { animation: nja-rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--delay, 0s); }
+.lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.lift:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 18px 40px -18px rgba(2,18,238,.35); }
 
 @media (prefers-reduced-motion: reduce) {
-  .nja-anim, .nja-float, .nja-drip, .nja-steam, .nja-twinkle, .nja-orbit, .pop-in { animation: none !important; }
+  .nja-anim, .nja-float, .nja-drip, .nja-steam, .nja-twinkle, .nja-orbit, .pop-in, .rise-in { animation: none !important; }
+  .lift:hover { transform: none; }
 }

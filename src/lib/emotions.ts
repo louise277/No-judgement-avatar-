@@ -1,11 +1,11 @@
 // Farben: geprüfte, farbenblind-taugliche Reihenfolge (für das HR-Diagramm). Reihenfolge nicht ändern.
 export const EMOTIONS = {
-  neugierig: { label: "neugierig", emoji: "🧐", color: "#257de0" },
-  unsicher: { label: "unsicher", emoji: "😕", color: "#f47230" },
-  gestresst: { label: "gestresst", emoji: "😰", color: "#00b894" },
-  frustriert: { label: "frustriert", emoji: "😤", color: "#f2a600" },
-  ueberfordert: { label: "überfordert", emoji: "😵‍💫", color: "#ee7fac" },
-  motiviert: { label: "motiviert", emoji: "🤩", color: "#008a17" },
+  neugierig: { label: "neugierig", color: "#257de0" },
+  unsicher: { label: "unsicher", color: "#f47230" },
+  gestresst: { label: "gestresst", color: "#00b894" },
+  frustriert: { label: "frustriert", color: "#f2a600" },
+  ueberfordert: { label: "überfordert", color: "#ee7fac" },
+  motiviert: { label: "motiviert", color: "#008a17" },
 } as const;
 
 export type Emotion = keyof typeof EMOTIONS;

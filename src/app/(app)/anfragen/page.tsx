@@ -9,13 +9,13 @@ export default async function RequestsPage() {
   const questions = await listRequestsForMe(await getDb(), user.id);
   return (
     <div>
-      <h1 className="text-3xl font-black">Anfragen an mich 📨</h1>
+      <h1 className="text-5xl font-extrabold">Anfragen an mich</h1>
       <p className="mt-1 text-muted">Diese Fragen wurden privat an dich geschickt, weil du bei dem Thema hilfst. Nur du und die fragende Person sehen den Chat.</p>
-      <div className="mt-6 space-y-4">
+      <div className="mt-8 space-y-4">
         {questions.map((q) => <QuestionCard key={q.id} q={q} />)}
         {questions.length === 0 && (
           <div className="card text-center text-muted">
-            Noch keine Anfragen. <Link href="/helfen" className="font-bold text-brand underline">Trag Themen ein</Link>, bei denen du helfen kannst.
+            Noch keine Anfragen. <Link href="/helfen" className="font-semibold text-cobalt underline">Trag Themen ein</Link>, bei denen du helfen kannst.
           </div>
         )}
       </div>

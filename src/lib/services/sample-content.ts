@@ -3,10 +3,10 @@ import type { Emotion } from "@/lib/emotions";
 
 // Ausgedachte Beispielinhalte – keine echten Personen.
 export const SAMPLE_USERS: { email: string; nickname: string; avatar: AvatarConfig; points: number }[] = [
-  { email: "otter@beispiel.invalid", nickname: "Beispiel: Mutiger Otter", avatar: { shape: "blob", color: "#2ec4b6", eyes: "big", accessory: "none" }, points: 0 },
-  { email: "fuchs@beispiel.invalid", nickname: "Beispiel: Kluger Fuchs", avatar: { shape: "cat", color: "#ffb347", eyes: "sparkle", accessory: "glasses" }, points: 74 },
-  { email: "panda@beispiel.invalid", nickname: "Beispiel: Ruhiger Panda", avatar: { shape: "bear", color: "#9b72cf", eyes: "sleepy", accessory: "headphones" }, points: 32 },
-  { email: "igel@beispiel.invalid", nickname: "Beispiel: Leiser Igel", avatar: { shape: "ghost", color: "#ff8fab", eyes: "dots", accessory: "beanie" }, points: 0 },
+  { email: "otter@beispiel.invalid", nickname: "Beispiel: Mutiger Komet", avatar: { bird: "spatz", plumage: "natur", bg: "#BFEBD9", head: "tuft", accessory: "none" }, points: 0 },
+  { email: "fuchs@beispiel.invalid", nickname: "Beispiel: Kluger Kompass", avatar: { bird: "eule", plumage: "natur", bg: "#FFD25C", head: "none", accessory: "glasses" }, points: 74 },
+  { email: "panda@beispiel.invalid", nickname: "Beispiel: Ruhiger Mond", avatar: { bird: "pinguin", plumage: "natur", bg: "#D9DBFF", head: "none", accessory: "headphones" }, points: 32 },
+  { email: "igel@beispiel.invalid", nickname: "Beispiel: Leiser Wind", avatar: { bird: "flamingo", plumage: "natur", bg: "#FEC6E9", head: "none", accessory: "beanie" }, points: 0 },
 ];
 
 type SampleQuestion = {
@@ -19,7 +19,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
     topic: "Neues CRM-Tool", author: 0, emotion: "ueberfordert", intensity: 3, hoursAgo: 30,
     title: "Wo trage ich im neuen CRM ein, dass ein Kunde zurückgerufen werden soll?",
     body: "Alle tun so, als wäre das selbsterklärend. Ich finde die Funktion einfach nicht und will nicht schon wieder fragen.",
-    answers: [{ author: 1, helpful: true, body: "Öffne den Kontakt, dann oben rechts auf „Aufgabe“ → Typ „Rückruf“. Mit Fälligkeitsdatum erscheint er dann in deiner Tagesliste. Hat bei mir auch eine Woche gedauert 🙂" }],
+    answers: [{ author: 1, helpful: true, body: "Öffne den Kontakt, dann oben rechts auf „Aufgabe“ → Typ „Rückruf“. Mit Fälligkeitsdatum erscheint er dann in deiner Tagesliste. Hat bei mir auch eine Woche gedauert." }],
   },
   {
     topic: "Agile Methoden & Scrum", author: 3, emotion: "unsicher", intensity: 2, hoursAgo: 20,
