@@ -71,3 +71,33 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
   .nja-anim, .nja-float, .nja-drip, .nja-steam, .nja-twinkle, .nja-orbit, .pop-in, .rise-in { animation: none !important; }
   .lift:hover { transform: none; }
 }
+
+/* ---------- Feier-Animation ---------- */
+.celebrate-backdrop { animation: celebrate-fade 2.8s ease forwards; }
+.celebrate-card { animation: celebrate-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.celebrate-jump { animation: celebrate-jump .9s cubic-bezier(.3, 1.6, .5, 1) .15s 2 both; }
+.confetti {
+  position: absolute; top: -24px; width: 10px; height: 14px; border-radius: 3px; opacity: 0;
+  animation: confetti-fall var(--dur, 2s) cubic-bezier(.2, .6, .4, 1) var(--delay, 0s) forwards;
+}
+.confetti.feather { width: 9px; height: 26px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; }
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--drift), 105vh) rotate(var(--spin)); }
+}
+@keyframes celebrate-pop { from { opacity: 0; transform: scale(.6) translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes celebrate-jump { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-28px) scale(1.06, .96); } 70% { transform: translateY(0) scale(1.04, .94); } }
+@keyframes celebrate-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .confetti, .celebrate-jump { animation: none; display: none; }
+  .celebrate-jump { display: block; }
+  .celebrate-card { animation: none; }
+}
+
+/* „schreibt …“-Punkte im Chat */
+.typing { display: inline-flex; gap: 4px; }
+.typing span { width: 7px; height: 7px; border-radius: 999px; background: var(--color-muted); animation: typing 1s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: .6; } }

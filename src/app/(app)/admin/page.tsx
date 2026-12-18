@@ -77,11 +77,18 @@ export default async function AdminPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-1 text-2xl font-bold">Beispielinhalte</h2>
-        <p className="mb-4 text-sm text-muted">Ausgedachte Fragen und Antworten, damit das Board beim Start nicht leer ist. Sie zählen nicht im HR-Dashboard.</p>
+        <div className="mb-1 flex items-center gap-3">
+          <h2 className="text-2xl font-bold">Demo-Inhalte</h2>
+          <span className={`chip ${samples ? "bg-mint" : "bg-sand-dark"}`}>{samples ? "an" : "aus"}</span>
+        </div>
+        <p className="mb-4 max-w-2xl text-sm text-muted">
+          Ausgedachte Fragen und Chats von Beispiel-Vögeln. Wer auf eine offene Beispielfrage antwortet, bekommt vorgeschriebene
+          Antworten zurück – wie im echten Betrieb. Sie zählen nie im HR-Dashboard. Vor dem Pilot ausschalten:
+          Das löscht alle Beispielfragen samt Chats, echte Inhalte bleiben. Aus und wieder an setzt die Demo zurück.
+        </p>
         <form action={sampleContentAction}>
           <input type="hidden" name="mode" value={samples ? "remove" : "load"} />
-          <button className={samples ? "btn-coral" : "btn-soft"}>{samples ? "Beispielinhalte entfernen" : "Beispielinhalte einspielen"}</button>
+          <button className={samples ? "btn-coral" : "btn-primary"}>{samples ? "Demo-Inhalte ausschalten" : "Demo-Inhalte einschalten"}</button>
           {samples && <Link href="/board" className="ml-4 text-sm font-semibold text-cobalt underline">Im Board ansehen</Link>}
         </form>
       </section>

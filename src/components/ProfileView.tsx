@@ -12,8 +12,8 @@ type Profile = {
 export function ProfileView({ p, topicNames }: { p: Profile; topicNames: Map<number, string> }) {
   const level = levelFor(p.points);
   const stats = [
-    { I: MessageSquare, n: p.answersGiven, l: "Antworten im Board", bg: "bg-white" },
-    { I: HandHeart, n: p.helpful, l: "Mal geholfen", bg: "bg-pink" },
+    { I: MessageSquare, n: p.answersGiven, l: "Chats als Helfer:in", bg: "bg-white" },
+    { I: HandHeart, n: p.helpful, l: "Mal am meisten geholfen", bg: "bg-pink" },
     { I: Star, n: p.points, l: "Punkte", bg: "bg-butter" },
   ];
   return (

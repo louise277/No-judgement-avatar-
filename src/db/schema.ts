@@ -1,5 +1,5 @@
 import {
-  pgTable, text, integer, boolean, timestamp, jsonb, primaryKey, serial, index,
+  pgTable, text, integer, boolean, timestamp, jsonb, primaryKey, serial, index, uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { AvatarConfig } from "@/lib/avatar";
 
@@ -61,6 +61,8 @@ export const questions = pgTable("questions", {
   solved: boolean("solved").notNull().default(false),
   hidden: boolean("hidden").notNull().default(false),
   isSample: boolean("is_sample").notNull().default(false),
+  /** Bei Beispielfragen: Schlüssel des vorgeschriebenen Dialogs (sample-content.ts). */
+  sampleKey: text("sample_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("questions_topic_idx").on(t.topicId)]);
 
@@ -70,17 +72,47 @@ export const questionRecipients = pgTable("question_recipients", {
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
 }, (t) => [primaryKey({ columns: [t.questionId, t.userId] })]);
 
-/** Antworten und Chat-Nachrichten im Verlauf einer Frage. */
+/**
+ * Ein Chat zwischen der fragenden Person und genau einer helfenden Person.
+ * Mehrere Helfende können parallel je einen eigenen Chat zu einer Frage haben.
+ */
+export const chats = pgTable("chats", {
+  id: serial("id").primaryKey(),
+  questionId: integer("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
+  helperId: integer("helper_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  /** open = läuft, released = Helfende:r hat freigegeben, closed = Frage wurde beantwortet. */
+  status: text("status", { enum: ["open", "released", "closed"] }).notNull().default("open"),
+  /** Der Chat, den die fragende Person als hilfreichsten gewählt hat – nach Abschluss für alle lesbar. */
+  isSolution: boolean("is_solution").notNull().default(false),
+  /** Punkte, die beim Abschluss vergeben wurden (für die Feier-Anzeige). */
+  pointsAwarded: integer("points_awarded").notNull().default(0),
+  /** Hat die helfende Person die „Gelöst“-Feier schon gesehen? */
+  helperCelebrated: boolean("helper_celebrated").notNull().default(false),
+  askerReadAt: timestamp("asker_read_at", { withTimezone: true }),
+  helperReadAt: timestamp("helper_read_at", { withTimezone: true }),
+  /** Beispiel-Dialoge: nächster vorgeschriebener Schritt und wann er fällig ist. */
+  demoStep: integer("demo_step").notNull().default(0),
+  demoDueAt: timestamp("demo_due_at", { withTimezone: true }),
+  isSample: boolean("is_sample").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("chats_question_idx").on(t.questionId),
+  uniqueIndex("chats_question_helper_uq").on(t.questionId, t.helperId),
+]);
+
+/** Chat-Nachrichten (Tabelle heißt aus V1-Gründen noch „answers“). */
 export const answers = pgTable("answers", {
   id: serial("id").primaryKey(),
   questionId: integer("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
+  chatId: integer("chat_id").references(() => chats.id, { onDelete: "cascade" }),
   authorId: integer("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   body: text("body").notNull(),
+  /** Veraltet (V1): Punkte laufen jetzt über chats.isSolution. */
   helpful: boolean("helpful").notNull().default(false),
   hidden: boolean("hidden").notNull().default(false),
   isSample: boolean("is_sample").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("answers_question_idx").on(t.questionId)]);
+}, (t) => [index("answers_question_idx").on(t.questionId), index("answers_chat_idx").on(t.chatId)]);
 
 export const userBadges = pgTable("user_badges", {
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

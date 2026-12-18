@@ -15,6 +15,13 @@
       "when": 1797160094621,
       "tag": "0001_topic_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797593493336,
+      "tag": "0002_chats",
+      "breakpoints": true
     }
   ]
 }

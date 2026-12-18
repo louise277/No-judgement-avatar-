@@ -3,7 +3,7 @@ import type { Db } from "@/db";
 import * as schema from "@/db/schema";
 import { TOPIC_BADGE_THRESHOLD, topicBadgeKey } from "@/lib/gamification";
 
-const { answers, questions, userBadges, users } = schema;
+const { chats, questions, userBadges, users } = schema;
 
 export async function awardBadge(db: Db, userId: number, badge: string) {
   await db.insert(userBadges).values({ userId, badge }).onConflictDoNothing();
@@ -14,15 +14,15 @@ export async function awardAfterAnswer(db: Db, userId: number) {
 }
 
 export async function awardAfterHelpful(db: Db, userId: number, topicId: number) {
-  const [{ total }] = await db.select({ total: count() }).from(answers)
-    .where(and(eq(answers.authorId, userId), eq(answers.helpful, true)));
+  const [{ total }] = await db.select({ total: count() }).from(chats)
+    .where(and(eq(chats.helperId, userId), eq(chats.isSolution, true)));
   if (total >= 1) await awardBadge(db, userId, "hilfreich-1");
   if (total >= 5) await awardBadge(db, userId, "hilfreich-5");
   if (total >= 20) await awardBadge(db, userId, "hilfreich-20");
 
-  const [{ inTopic }] = await db.select({ inTopic: count() }).from(answers)
-    .innerJoin(questions, eq(questions.id, answers.questionId))
-    .where(and(eq(answers.authorId, userId), eq(answers.helpful, true), eq(questions.topicId, topicId)));
+  const [{ inTopic }] = await db.select({ inTopic: count() }).from(chats)
+    .innerJoin(questions, eq(questions.id, chats.questionId))
+    .where(and(eq(chats.helperId, userId), eq(chats.isSolution, true), eq(questions.topicId, topicId)));
   if (inTopic >= TOPIC_BADGE_THRESHOLD) await awardBadge(db, userId, topicBadgeKey(topicId));
 }
 
@@ -32,11 +32,10 @@ export async function getProfile(db: Db, nickname: string) {
   if (!u) return null;
   const badges = await db.select({ badge: userBadges.badge, awardedAt: userBadges.awardedAt })
     .from(userBadges).where(eq(userBadges.userId, u.id)).orderBy(userBadges.awardedAt);
-  const [{ answersGiven }] = await db.select({ answersGiven: count() }).from(answers)
-    .innerJoin(questions, eq(questions.id, answers.questionId))
-    .where(and(eq(answers.authorId, u.id), eq(answers.hidden, false), eq(questions.visibility, "public")));
-  const [{ helpful }] = await db.select({ helpful: count() }).from(answers)
-    .where(and(eq(answers.authorId, u.id), eq(answers.helpful, true)));
+  // Zählt alle Chats als helfende Person – verrät aber nicht, zu welchen Fragen.
+  const [{ answersGiven }] = await db.select({ answersGiven: count() }).from(chats).where(eq(chats.helperId, u.id));
+  const [{ helpful }] = await db.select({ helpful: count() }).from(chats)
+    .where(and(eq(chats.helperId, u.id), eq(chats.isSolution, true)));
   const helperTopicRows = await db.select({ name: schema.topics.name, icon: schema.topics.icon })
     .from(schema.helperTopics).innerJoin(schema.topics, eq(schema.topics.id, schema.helperTopics.topicId))
     .where(eq(schema.helperTopics.userId, u.id));

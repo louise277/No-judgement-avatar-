@@ -3,7 +3,9 @@ import { eq } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { testDb, setupTeam } from "./helpers";
 import { authenticate, createFirstOperator, createInvite, createResetLink, registerWithInvite, resetPassword } from "@/lib/services/accounts";
-import { addAnswer, createQuestion, getThread, listBoard, markHelpful, suggestExperts, listRequestsForMe } from "@/lib/services/questions";
+import { createQuestion, getQuestion, listBoard, suggestExperts } from "@/lib/services/questions";
+import { closeQuestion, getChat, listChatsForUser, countUnread, releaseChat, runDemoTick, sendMessage, startChat } from "@/lib/services/chats";
+import { SAMPLE_SCRIPTS } from "@/lib/services/sample-content";
 import { setHelperTopics } from "@/lib/services/topics";
 import { getProfile } from "@/lib/services/badges";
 import { topicStats } from "@/lib/services/hr";
@@ -44,43 +46,87 @@ describe("Konten", () => {
   });
 });
 
-describe("Kernablauf: Frage → Antwort → hilfreich", () => {
-  it("vergibt Punkte und Abzeichen, löst die Frage", async () => {
+const pointsOf = async (db: Awaited<ReturnType<typeof testDb>>, id: number) =>
+  (await db.select().from(schema.users).where(eq(schema.users.id, id)))[0].points;
+
+describe("Kernablauf: Frage → Chats → beantwortet", () => {
+  it("mehrere Chats parallel, Abschluss vergibt +10 für den hilfreichsten und +5 für die anderen", async () => {
     const db = await testDb();
     const t = await setupTeam(db);
     const qid = await createQuestion(db, t.asker, { ...base, title: "Wie lege ich eine Aufgabe an?", topicId: t.topicId });
     expect((await listBoard(db, {})).map((q) => q.id)).toContain(qid);
 
-    await addAnswer(db, qid, t.helper, "Über den Button Aufgabe.");
-    await addAnswer(db, qid, t.helper, "Und dann speichern.");
-    const thread = await getThread(db, qid, t.asker);
-    expect(thread!.messages).toHaveLength(2);
-    await markHelpful(db, thread!.messages[0].id, t.asker);
+    const a = await startChat(db, qid, t.helper, "Über den Button Aufgabe.");
+    const b = await startChat(db, qid, t.other, "Ich glaube über das Menü.");
+    expect(a.isNew && b.isNew).toBe(true);
+    await sendMessage(db, a.chatId, t.asker, "Welcher Button genau?");
+    await sendMessage(db, a.chatId, t.helper, "Oben rechts.");
+    expect((await getChat(db, a.chatId, t.asker))!.messages).toHaveLength(3);
+    expect((await listBoard(db, {})).find((q) => q.id === qid)!.chatCount).toBe(2);
 
-    const [helper] = await db.select().from(schema.users).where(eq(schema.users.id, t.helper));
-    expect(helper.points).toBe(12); // 2 für die erste Antwort + 10 für hilfreich
-    const profile = await getProfile(db, helper.nickname);
-    expect(profile!.badges.map((b) => b.badge)).toEqual(expect.arrayContaining(["erste-hilfe", "hilfreich-1"]));
-    expect((await getThread(db, qid, t.asker))!.question.solved).toBe(true);
+    await expect(closeQuestion(db, qid, t.asker, null)).rejects.toThrow(/am meisten geholfen/);
+    await expect(closeQuestion(db, qid, t.helper, a.chatId)).rejects.toThrow(/Nur die fragende Person/);
+    const res = await closeQuestion(db, qid, t.asker, a.chatId);
+    expect(res.totalPoints).toBe(15);
+    expect(await pointsOf(db, t.helper)).toBe(10);
+    expect(await pointsOf(db, t.other)).toBe(5);
+
+    const helperProfile = await getProfile(db, (await db.select().from(schema.users).where(eq(schema.users.id, t.helper)))[0].nickname);
+    expect(helperProfile!.badges.map((x) => x.badge)).toEqual(expect.arrayContaining(["erste-hilfe", "hilfreich-1"]));
+    expect((await getQuestion(db, qid, t.asker))!.solved).toBe(true);
+    await expect(sendMessage(db, a.chatId, t.helper, "Noch was")).rejects.toThrow(/beendet/);
+    await expect(startChat(db, qid, t.hr, "Zu spät")).rejects.toThrow(/schon beantwortet/);
+
+    // Helfende sehen die Feier genau einmal.
+    expect((await getChat(db, a.chatId, t.helper))!.chat.celebrate).toBe(true);
+    expect((await getChat(db, a.chatId, t.helper))!.chat.celebrate).toBe(false);
   });
 
-  it("nur die fragende Person darf als hilfreich markieren", async () => {
+  it("nach Abschluss ist nur der hilfreichste Chat für andere lesbar, laufende Chats sind privat", async () => {
     const db = await testDb();
     const t = await setupTeam(db);
     const qid = await createQuestion(db, t.asker, { ...base, title: "Frage zum Testen", topicId: t.topicId });
-    await addAnswer(db, qid, t.helper, "Antwort");
-    const { messages } = (await getThread(db, qid, t.asker))!;
-    await expect(markHelpful(db, messages[0].id, t.other)).rejects.toThrow(/Nur die fragende Person/);
+    const a = await startChat(db, qid, t.helper, "Antwort A");
+    const b = await startChat(db, qid, t.other, "Antwort B");
+    expect(await getChat(db, a.chatId, t.hr)).toBeNull();
+    await closeQuestion(db, qid, t.asker, a.chatId);
+    expect((await getChat(db, a.chatId, t.hr))!.chat.role).toBe("reader");
+    expect(await getChat(db, b.chatId, t.hr)).toBeNull();
   });
 
-  it("Thread verrät nie die E-Mail oder Konto-IDs", async () => {
+  it("Freigeben: Helfende:r steigt aus, bekommt keine Punkte, Frage bleibt offen", async () => {
+    const db = await testDb();
+    const t = await setupTeam(db);
+    const qid = await createQuestion(db, t.asker, { ...base, title: "Frage zum Freigeben", topicId: t.topicId });
+    const a = await startChat(db, qid, t.helper, "Ich versuch's");
+    await expect(releaseChat(db, a.chatId, t.asker)).rejects.toThrow(/Nur die helfende Person/);
+    await releaseChat(db, a.chatId, t.helper);
+    await expect(sendMessage(db, a.chatId, t.helper, "Hallo?")).rejects.toThrow(/beendet/);
+    expect((await listBoard(db, { onlyOpen: true })).map((q) => q.id)).toContain(qid);
+    await closeQuestion(db, qid, t.asker, null); // ohne aktive Chats: einfach erledigt
+    expect(await pointsOf(db, t.helper)).toBe(0);
+  });
+
+  it("ungelesene Nachrichten werden gezählt, eigene Frage kann man nicht beantworten", async () => {
+    const db = await testDb();
+    const t = await setupTeam(db);
+    const qid = await createQuestion(db, t.asker, { ...base, title: "Frage zum Zählen", topicId: t.topicId });
+    await expect(startChat(db, qid, t.asker, "Ich selbst")).rejects.toThrow(/eigene Frage/);
+    const a = await startChat(db, qid, t.helper, "Hallo!");
+    expect(await countUnread(db, t.asker)).toBe(1);
+    await getChat(db, a.chatId, t.asker);
+    expect(await countUnread(db, t.asker)).toBe(0);
+    expect((await listChatsForUser(db, t.helper)).helping).toHaveLength(1);
+  });
+
+  it("Chat verrät nie die E-Mail oder Konto-IDs", async () => {
     const db = await testDb();
     const t = await setupTeam(db);
     const qid = await createQuestion(db, t.asker, { ...base, title: "Frage zum Testen", topicId: t.topicId });
-    await addAnswer(db, qid, t.helper, "Antwort");
-    const json = JSON.stringify(await getThread(db, qid, t.other));
+    const a = await startChat(db, qid, t.helper, "Antwort");
+    const json = JSON.stringify([await getChat(db, a.chatId, t.asker), await getQuestion(db, qid, t.other), await listChatsForUser(db, t.helper)]);
     expect(json).not.toMatch(/@test\.invalid/);
-    expect(json).not.toMatch(/authorId/);
+    expect(json).not.toMatch(/authorId|helperId/);
   });
 
   it("ungültige Emotion oder Intensität wird abgelehnt", async () => {
@@ -88,6 +134,33 @@ describe("Kernablauf: Frage → Antwort → hilfreich", () => {
     const t = await setupTeam(db);
     await expect(createQuestion(db, t.asker, { ...base, title: "Gültiger Titel", topicId: t.topicId, emotion: "wütend" })).rejects.toThrow(/fühlst/);
     await expect(createQuestion(db, t.asker, { ...base, title: "Gültiger Titel", topicId: t.topicId, intensity: 7 })).rejects.toThrow(/stark/);
+  });
+});
+
+describe("Demo-Vögel", () => {
+  it("Beispiel-Person antwortet nach Plan und schließt die Frage mit Punkten", async () => {
+    const db = await testDb();
+    const t = await setupTeam(db);
+    await loadSampleContent(db);
+    const [q] = await db.select().from(schema.questions).where(eq(schema.questions.sampleKey, "urlaub"));
+    const script = SAMPLE_SCRIPTS.urlaub;
+    const due = () => db.update(schema.chats).set({ demoDueAt: new Date(Date.now() - 1000) });
+
+    const a = await startChat(db, q.id, t.helper, "Im Portal unter Abwesenheiten.");
+    let chat = await getChat(db, a.chatId, t.helper);
+    expect(chat!.chat.typing).toBe(true);
+    expect(chat!.messages).toHaveLength(1); // Antwort ist geplant, aber noch nicht sichtbar
+    await due(); await runDemoTick(db);
+    chat = await getChat(db, a.chatId, t.helper);
+    expect(chat!.messages.at(-1)!.body).toBe(script[0]);
+
+    await sendMessage(db, a.chatId, t.helper, "Die Freigabe läuft automatisch.");
+    await due(); await runDemoTick(db);
+    chat = await getChat(db, a.chatId, t.helper);
+    expect(chat!.messages.at(-1)!.body).toBe(script[1]);
+    expect(chat!.question.solved).toBe(true);
+    expect(chat!.chat.celebrate).toBe(true);
+    expect(await pointsOf(db, t.helper)).toBe(10);
   });
 });
 
@@ -101,10 +174,12 @@ describe("Private Anfragen", () => {
 
     const qid = await createQuestion(db, t.asker, { ...base, title: "Private Frage hier", topicId: t.topicId, visibility: "private", recipientIds: [t.helper] });
     expect(await listBoard(db, {})).toHaveLength(0);
-    expect((await listRequestsForMe(db, t.helper)).map((q) => q.id)).toEqual([qid]);
-    expect(await getThread(db, qid, t.other)).toBeNull();
-    await expect(addAnswer(db, qid, t.other, "Ich schleiche mich rein")).rejects.toThrow(/keinen Zugriff/);
-    await addAnswer(db, qid, t.helper, "Gern, so geht's …");
+    expect((await listChatsForUser(db, t.helper)).requests.map((q) => q.id)).toEqual([qid]);
+    expect(await countUnread(db, t.helper)).toBe(1);
+    expect(await getQuestion(db, qid, t.other)).toBeNull();
+    await expect(startChat(db, qid, t.other, "Ich schleiche mich rein")).rejects.toThrow(/keinen Zugriff/);
+    await startChat(db, qid, t.helper, "Gern, so geht's …");
+    expect((await listChatsForUser(db, t.helper)).requests).toHaveLength(0);
   });
 
   it("private Frage ohne Empfänger:in wird abgelehnt", async () => {

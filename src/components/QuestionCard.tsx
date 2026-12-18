@@ -7,7 +7,7 @@ import type { AvatarConfig } from "@/lib/avatar";
 
 export type QuestionCardData = {
   id: number; title: string; emotion: string; intensity: number; visibility: "public" | "private"; solved: boolean;
-  createdAt: Date; topicName: string; topicIcon: string; nickname: string; avatar: AvatarConfig | null; answerCount: number;
+  createdAt: Date; topicName: string; topicIcon: string; nickname: string; avatar: AvatarConfig | null; chatCount: number;
 };
 
 export function timeAgo(date: Date) {
@@ -51,7 +51,7 @@ export function QuestionCard({ q }: { q: QuestionCardData }) {
         </div>
         <h3 className="mt-2.5 text-xl leading-snug font-bold">{q.title}</h3>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
-          {timeAgo(q.createdAt)} · <MessageSquare className="size-3.5" aria-hidden /> {q.answerCount === 1 ? "1 Antwort" : `${q.answerCount} Antworten`}
+          {timeAgo(q.createdAt)} · <MessageSquare className="size-3.5" aria-hidden /> {q.chatCount === 0 ? "noch kein Chat" : q.chatCount === 1 ? "1 Chat" : `${q.chatCount} Chats`}
         </p>
       </div>
     </Link>

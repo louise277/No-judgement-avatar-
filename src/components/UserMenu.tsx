@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, HandHeart, LogOut, Palette, UserRound } from "lucide-react";
+import { ChartColumn, ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { logoutAction } from "@/app/actions";
 import type { AvatarConfig } from "@/lib/avatar";
 
-export function UserMenu({ nickname, avatar, levelName, points }: { nickname: string; avatar: AvatarConfig | null; levelName: string; points: number }) {
+export function UserMenu({ nickname, avatar, levelName, points, showHr, showAdmin }: {
+  nickname: string; avatar: AvatarConfig | null; levelName: string; points: number; showHr: boolean; showAdmin: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -38,8 +40,8 @@ export function UserMenu({ nickname, avatar, levelName, points }: { nickname: st
       {open && (
         <div role="menu" className="pop-in absolute right-0 z-20 mt-2 w-60 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-ink/10">
           <Link role="menuitem" href="/profil" className={item}><UserRound className="size-4" aria-hidden />Mein Profil</Link>
-          <Link role="menuitem" href="/avatar" className={item}><Palette className="size-4" aria-hidden />Avatar anpassen</Link>
-          <Link role="menuitem" href="/helfen" className={item}><HandHeart className="size-4" aria-hidden />Wobei ich helfe</Link>
+          {showHr && <Link role="menuitem" href="/hr" className={item}><ChartColumn className="size-4" aria-hidden />HR-Stimmungsbild</Link>}
+          {showAdmin && <Link role="menuitem" href="/admin" className={item}><Settings className="size-4" aria-hidden />Betrieb</Link>}
           <form action={logoutAction} className="mt-1 border-t border-ink/10 pt-1">
             <button role="menuitem" className={`${item} w-full text-cherry`}><LogOut className="size-4" aria-hidden />Abmelden</button>
           </form>

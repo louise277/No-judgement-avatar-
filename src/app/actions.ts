@@ -8,6 +8,7 @@ import { parseAvatar } from "@/lib/avatar";
 import { checkPrivacy, type PrivacyWarning } from "@/lib/privacy";
 import * as accounts from "@/lib/services/accounts";
 import * as qs from "@/lib/services/questions";
+import * as chats from "@/lib/services/chats";
 import * as admin from "@/lib/services/admin";
 import * as topicsSvc from "@/lib/services/topics";
 import { UserError } from "@/lib/services/errors";
@@ -34,7 +35,9 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   if (!code) return { error: "Auf dem Server ist kein SETUP_CODE hinterlegt. Siehe README." };
   if (str(fd, "code") !== code) return { error: "Der Einrichtungscode stimmt nicht." };
   const result = await attempt(async () => {
-    const id = await accounts.createFirstOperator(await getDb(), { email: str(fd, "email"), password: str(fd, "password") });
+    const db = await getDb();
+    const id = await accounts.createFirstOperator(db, { email: str(fd, "email"), password: str(fd, "password") });
+    await admin.loadSampleContent(db); // Demo-Inhalte sind nach der Einrichtung automatisch an.
     await startSession(id);
   });
   if (result.error) return result;
@@ -118,7 +121,7 @@ export async function createQuestionAction(_: FormState, fd: FormData): Promise<
   });
   if (result.error) return result;
   revalidatePath("/", "layout");
-  redirect(`/fragen/${id}?neu=1`);
+  redirect(`/fragen/${id}?feier=frage`);
 }
 
 export async function suggestExpertsAction(topicId: number) {
@@ -126,25 +129,46 @@ export async function suggestExpertsAction(topicId: number) {
   return qs.suggestExperts(await getDb(), topicId, user.id);
 }
 
-export async function answerAction(_: FormState, fd: FormData): Promise<FormState> {
+/** Erste Antwort auf eine Frage: startet einen Chat und öffnet ihn. */
+export async function startChatAction(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser();
-  const questionId = num(fd, "questionId");
-  const result = await attempt(async () => qs.addAnswer(await getDb(), questionId, user.id, str(fd, "body")));
+  let chatId = 0;
+  let isNew = false;
+  const result = await attempt(async () => {
+    ({ chatId, isNew } = await chats.startChat(await getDb(), num(fd, "questionId"), user.id, str(fd, "body")));
+  });
   if (result.error) return result;
-  revalidatePath(`/fragen/${questionId}`);
+  revalidatePath("/", "layout");
+  redirect(`/chats/${chatId}${isNew ? "?feier=antwort" : ""}`);
+}
+
+export async function sendMessageAction(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const chatId = num(fd, "chatId");
+  const result = await attempt(async () => chats.sendMessage(await getDb(), chatId, user.id, str(fd, "body")));
+  if (result.error) return result;
+  revalidatePath("/", "layout");
   return { message: "sent" };
 }
 
-export async function helpfulAction(fd: FormData) {
+export async function releaseChatAction(fd: FormData) {
   const user = await requireUser();
-  await attempt(async () => qs.markHelpful(await getDb(), num(fd, "answerId"), user.id));
-  revalidatePath(`/fragen/${num(fd, "questionId")}`);
+  await attempt(async () => chats.releaseChat(await getDb(), num(fd, "chatId"), user.id));
+  revalidatePath("/", "layout");
 }
 
-export async function solvedAction(fd: FormData) {
+export async function closeQuestionAction(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser();
-  await qs.setSolved(await getDb(), num(fd, "questionId"), user.id, fd.get("solved") === "1");
-  revalidatePath(`/fragen/${num(fd, "questionId")}`);
+  const questionId = num(fd, "questionId");
+  const solution = fd.get("solutionChatId") ? num(fd, "solutionChatId") : null;
+  let points = 0;
+  const result = await attempt(async () => {
+    ({ totalPoints: points } = await chats.closeQuestion(await getDb(), questionId, user.id, solution));
+  });
+  if (result.error) return result;
+  revalidatePath("/", "layout");
+  const back = str(fd, "back") === "chat" && solution ? `/chats/${solution}` : `/fragen/${questionId}`;
+  redirect(`${back}?feier=geloest&punkte=${points}`);
 }
 
 export async function reportAction(_: FormState, fd: FormData): Promise<FormState> {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { countOpenRequestsForMe } from "@/lib/services/questions";
+import { countUnread } from "@/lib/services/chats";
 import { levelFor } from "@/lib/gamification";
 import { Logo } from "@/components/Logo";
 import { NavLink } from "@/components/NavLink";
@@ -11,7 +11,7 @@ import { logoutAction } from "@/app/actions";
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const openRequests = user.avatar ? await countOpenRequestsForMe(await getDb(), user.id) : 0;
+  const unread = user.avatar ? await countUnread(await getDb(), user.id) : 0;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -22,14 +22,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <nav className="flex items-center gap-1" aria-label="Hauptmenü">
               <NavLink href="/start" match={["/board", "/fragen/neu"]}>Start</NavLink>
               <NavLink href="/meine-fragen">Meine Fragen</NavLink>
-              <NavLink href="/anfragen" badge={openRequests}>Anfragen</NavLink>
-              {(user.isHr || user.isOperator) && <NavLink href="/hr">HR</NavLink>}
-              {user.isOperator && <NavLink href="/admin">Betrieb</NavLink>}
+              <NavLink href="/chats" match={["/chats/"]} badge={unread}>Chats</NavLink>
             </nav>
           )}
           <div className="ml-auto">
             {user.avatar ? (
-              <UserMenu nickname={user.nickname} avatar={user.avatar} levelName={levelFor(user.points).name} points={user.points} />
+              <UserMenu nickname={user.nickname} avatar={user.avatar} levelName={levelFor(user.points).name} points={user.points}
+                showHr={user.isHr || user.isOperator} showAdmin={user.isOperator} />
             ) : (
               <form action={logoutAction}><button className="btn-soft py-1.5 text-sm">Abmelden</button></form>
             )}

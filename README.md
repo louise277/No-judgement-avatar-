@@ -13,9 +13,11 @@ nur anonyme Trends.
 | Avatar | Vogel-Baukasten (8 Vogelarten, Gefieder, Hintergrund, Kopffedern, Extra), Gefühl sichtbar im Gesicht, zufälliger Fantasiename |
 | Fragen | Thema, Emotion + Intensität (Avatar zeigt sie), Schutzcheck gegen Hinweise auf die eigene Person |
 | Wohin | Öffentliches Board **oder** privat an 1–3 vorgeschlagene Expert:innen (über Themen) |
-| Helfen | Antworten/Chat, „Hat mir geholfen“, Punkte, Level, Abzeichen, öffentliches Profil |
+| Chats | Jede Antwort startet einen 1:1-Chat (mehrere Helfende parallel, aktualisiert sich alle 5 s). Helfende können freigeben. Die fragende Person markiert als beantwortet und wählt den hilfreichsten Chat (+10, alle anderen +5); nur dieser wird danach für alle lesbar |
+| Helfen | Punkte, Level, Abzeichen, öffentliches Profil, Feier-Animation bei Frage, Antwort und Abschluss |
 | HR | Dashboard: Fragen und Stimmung pro Thema (ab 1 Frage, ohne Texte und Personen) |
-| Betrieb | Einladungen, HR-Rollen, Passwort-Links, Themen, Meldungen, Beispielinhalte |
+| Betrieb | Einladungen, HR-Rollen, Passwort-Links, Themen, Meldungen, Demo-Inhalte an/aus |
+| Demo | Nach der Einrichtung automatisch an: Beispiel-Vögel mit Fragen und Chats. Auf offene Beispielfragen antworten sie mit vorgeschriebenen Dialogen (keine KI, 0 €) und schließen die Frage ab. Zählen nie bei HR. Vor dem Pilot im Betrieb ausschalten |
 
 ## Lokal starten
 

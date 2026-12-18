@@ -5,7 +5,7 @@ import { hashPassword } from "@/lib/passwords";
 import { SAMPLE_USERS, SAMPLE_QUESTIONS } from "./sample-content";
 import { UserError } from "./errors";
 
-const { users, questions, answers, reports, topics } = schema;
+const { users, questions, answers, chats, reports, topics } = schema;
 
 /** Kontenliste für Betreiber:innen: bewusst ohne Fantasienamen, damit E-Mail und Avatar nicht nebeneinander stehen. */
 export function listAccounts(db: Db) {
@@ -69,26 +69,36 @@ export async function loadSampleContent(db: Db) {
     const id = row?.id ?? (await db.select({ id: users.id }).from(users).where(eq(users.email, u.email)))[0].id;
     ids.push(id);
   }
+  const hour = 3_600_000;
   for (const q of SAMPLE_QUESTIONS) {
     const tid = topicId(q.topic);
     if (!tid) continue;
+    const askedAt = Date.now() - q.hoursAgo * hour;
     const [row] = await db.insert(questions).values({
       authorId: ids[q.author], topicId: tid, title: q.title, body: q.body, emotion: q.emotion, intensity: q.intensity,
-      visibility: "public", solved: q.answers.some((a) => a.helpful), isSample: true,
-      createdAt: new Date(Date.now() - q.hoursAgo * 3_600_000),
+      visibility: "public", solved: q.solved, isSample: true, sampleKey: q.key, createdAt: new Date(askedAt),
     }).returning({ id: questions.id });
-    for (const a of q.answers) {
-      await db.insert(answers).values({
-        questionId: row.id, authorId: ids[a.author], body: a.body, helpful: a.helpful, isSample: true,
-        createdAt: new Date(Date.now() - (q.hoursAgo - 1) * 3_600_000),
-      });
+    for (const [ci, c] of q.chats.entries()) {
+      const startedAt = askedAt + (ci + 1) * 0.3 * hour;
+      const [chat] = await db.insert(chats).values({
+        questionId: row.id, helperId: ids[c.helper], status: c.status, isSolution: Boolean(c.isSolution),
+        helperCelebrated: true, isSample: true, createdAt: new Date(startedAt),
+      }).returning({ id: chats.id });
+      for (const [mi, m] of c.messages.entries()) {
+        await db.insert(answers).values({
+          questionId: row.id, chatId: chat.id, authorId: m.by === "asker" ? ids[q.author] : ids[c.helper],
+          body: m.body, isSample: true, createdAt: new Date(startedAt + mi * 0.1 * hour),
+        });
+      }
     }
   }
 }
 
 export async function removeSampleContent(db: Db) {
+  // Löscht Beispielfragen samt aller Chats daran (auch die echter Personen). Erworbene Punkte bleiben.
   await db.delete(questions).where(eq(questions.isSample, true));
   await db.delete(answers).where(eq(answers.isSample, true));
+  await db.delete(chats).where(eq(chats.isSample, true));
   const sampleUsers = await db.select({ id: users.id }).from(users).where(sql`${users.email} like '%@beispiel.invalid'`);
   if (sampleUsers.length) await db.delete(users).where(inArray(users.id, sampleUsers.map((u) => u.id)));
 }
