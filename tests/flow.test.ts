@@ -7,7 +7,7 @@ import { createQuestion, getQuestion, listBoard, suggestExperts } from "@/lib/se
 import { closeQuestion, getChat, listChatsForUser, countUnread, releaseChat, runDemoTick, sendMessage, startChat } from "@/lib/services/chats";
 import { SAMPLE_SCRIPTS } from "@/lib/services/sample-content";
 import { setHelperTopics } from "@/lib/services/topics";
-import { getProfile } from "@/lib/services/badges";
+import { awardBadge, getLeaderboard, getProfile } from "@/lib/services/badges";
 import { topicStats } from "@/lib/services/hr";
 import { loadSampleContent, removeSampleContent, listAccounts } from "@/lib/services/admin";
 import { UserError } from "@/lib/services/errors";
@@ -206,5 +206,26 @@ describe("HR-Auswertung und Beispielinhalte", () => {
     expect((await listAccounts(db)).some((a) => a.email.endsWith("@beispiel.invalid"))).toBe(false);
     await removeSampleContent(db);
     expect((await listBoard(db, {})).map((q) => q.title)).toEqual(["Echte Frage eins"]);
+  });
+});
+
+describe("Awards Board", () => {
+  it("sortiert nach Abzeichen, bei Gleichstand nach Punkten, und verrät keine E-Mails", async () => {
+    const db = await testDb();
+    const t = await setupTeam(db);
+    await awardBadge(db, t.helper, "erste-hilfe");
+    await awardBadge(db, t.helper, "hilfreich-1");
+    await awardBadge(db, t.other, "erste-hilfe");
+    await awardBadge(db, t.asker, "mutige-frage");
+    await db.update(schema.users).set({ points: 7 }).where(eq(schema.users.id, t.asker));
+
+    const board = await getLeaderboard(db, t.other, 2);
+    expect(board.top.map((r) => [r.rank, r.badgeCount])).toEqual([[1, 2], [2, 1]]);
+    expect(board.top[1].points).toBe(7); // asker vor other dank mehr Punkten
+    expect(board.me).toMatchObject({ rank: 3, isMe: true });
+    expect(JSON.stringify(board)).not.toMatch(/@test\.invalid|"id"/);
+
+    await loadSampleContent(db);
+    expect((await getLeaderboard(db, t.other)).top.some((r) => r.isSample)).toBe(true);
   });
 });

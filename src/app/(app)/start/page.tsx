@@ -3,12 +3,16 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getDb } from "@/db";
 import { listBoard } from "@/lib/services/questions";
 import { QuestionCard } from "@/components/QuestionCard";
+import { AwardsBoard } from "@/components/AwardsBoard";
+import { getLeaderboard } from "@/lib/services/badges";
+import { listTopics } from "@/lib/services/topics";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 
 export default async function StartPage() {
   const user = await requireUser();
-  const latest = await listBoard(await getDb(), { onlyOpen: true, limit: 4 });
+  const db = await getDb();
+  const [latest, leaders, topics] = await Promise.all([listBoard(db, { onlyOpen: true, limit: 4 }), getLeaderboard(db, user.id, 3), listTopics(db)]);
   const roles = [
     { href: "/fragen/neu", emotion: "neugierig", title: "Ich habe eine Frage", text: "Frag als dein Vogel – ohne dass jemand weiß, wer du bist.", cls: "bg-cobalt text-white", sub: "text-white/75" },
     { href: "/board", emotion: "motiviert", title: "Ich helfe gern", text: "Beantworte Fragen im Board und sammle Punkte und Abzeichen.", cls: "bg-pink text-ink", sub: "text-ink/70" },
@@ -47,6 +51,8 @@ export default async function StartPage() {
         </div>
         {latest.length === 0 && <p className="card mt-6 text-center text-muted">Gerade sind alle Fragen beantwortet. Stark!</p>}
       </section>
+
+      <AwardsBoard variant="podium" top={leaders.top} me={leaders.me} topicNames={new Map(topics.map((t) => [t.id, t.name]))} />
     </div>
   );
 }

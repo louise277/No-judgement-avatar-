@@ -3,13 +3,14 @@ import type { Emotion } from "@/lib/emotions";
 
 // Ausgedachte Beispielinhalte für Demos – keine echten Personen, keine echten Daten.
 
-export const SAMPLE_USERS: { email: string; nickname: string; avatar: AvatarConfig; points: number }[] = [
-  { email: "komet@beispiel.invalid", nickname: "Beispiel: Mutiger Komet", avatar: { bird: "spatz", plumage: "natur", bg: "#BFEBD9", head: "tuft", accessory: "none" }, points: 5 },
-  { email: "kompass@beispiel.invalid", nickname: "Beispiel: Kluger Kompass", avatar: { bird: "eule", plumage: "natur", bg: "#FFD25C", head: "none", accessory: "glasses" }, points: 84 },
-  { email: "mond@beispiel.invalid", nickname: "Beispiel: Ruhiger Mond", avatar: { bird: "pinguin", plumage: "natur", bg: "#D9DBFF", head: "none", accessory: "headphones" }, points: 37 },
-  { email: "wind@beispiel.invalid", nickname: "Beispiel: Leiser Wind", avatar: { bird: "flamingo", plumage: "natur", bg: "#FEC6E9", head: "none", accessory: "beanie" }, points: 0 },
-  { email: "funke@beispiel.invalid", nickname: "Beispiel: Heller Funke", avatar: { bird: "papagei", plumage: "natur", bg: "#E7E5D3", head: "none", accessory: "scarf" }, points: 22 },
-  { email: "nebel@beispiel.invalid", nickname: "Beispiel: Sanfter Nebel", avatar: { bird: "rotkehlchen", plumage: "natur", bg: "#0212EE", head: "none", accessory: "bowtie" }, points: 12 },
+/** Abzeichen der Beispiel-Vögel, damit das Awards Board in der Demo gefüllt ist. */
+export const SAMPLE_USERS: { email: string; nickname: string; avatar: AvatarConfig; points: number; badges: string[] }[] = [
+  { email: "komet@beispiel.invalid", nickname: "Beispiel: Mutiger Komet", avatar: { bird: "spatz", plumage: "natur", bg: "#BFEBD9", head: "tuft", accessory: "none" }, points: 5, badges: ["mutige-frage", "erste-hilfe"] },
+  { email: "kompass@beispiel.invalid", nickname: "Beispiel: Kluger Kompass", avatar: { bird: "eule", plumage: "natur", bg: "#FFD25C", head: "none", accessory: "glasses" }, points: 84, badges: ["erste-hilfe", "hilfreich-1", "hilfreich-5", "mutige-frage"] },
+  { email: "mond@beispiel.invalid", nickname: "Beispiel: Ruhiger Mond", avatar: { bird: "pinguin", plumage: "natur", bg: "#D9DBFF", head: "none", accessory: "headphones" }, points: 37, badges: ["erste-hilfe", "hilfreich-1", "mutige-frage"] },
+  { email: "wind@beispiel.invalid", nickname: "Beispiel: Leiser Wind", avatar: { bird: "flamingo", plumage: "natur", bg: "#FEC6E9", head: "none", accessory: "beanie" }, points: 0, badges: ["mutige-frage"] },
+  { email: "funke@beispiel.invalid", nickname: "Beispiel: Heller Funke", avatar: { bird: "papagei", plumage: "natur", bg: "#E7E5D3", head: "none", accessory: "scarf" }, points: 22, badges: ["mutige-frage", "erste-hilfe", "hilfreich-1"] },
+  { email: "nebel@beispiel.invalid", nickname: "Beispiel: Sanfter Nebel", avatar: { bird: "rotkehlchen", plumage: "natur", bg: "#0212EE", head: "none", accessory: "bowtie" }, points: 12, badges: ["mutige-frage", "erste-hilfe"] },
 ];
 
 type SampleChat = {

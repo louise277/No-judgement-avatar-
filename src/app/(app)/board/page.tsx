@@ -6,6 +6,8 @@ import { listBoard } from "@/lib/services/questions";
 import { getHelperTopicIds, listTopics } from "@/lib/services/topics";
 import { QuestionCard } from "@/components/QuestionCard";
 import { TopicIcon } from "@/lib/icons";
+import { AwardsBoard } from "@/components/AwardsBoard";
+import { getLeaderboard } from "@/lib/services/badges";
 
 export default async function BoardPage({ searchParams }: PageProps<"/board">) {
   const user = await requireUser();
@@ -13,7 +15,7 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
   const db = await getDb();
   const topicId = Number(sp.thema) || undefined;
   const onlyOpen = sp.offen === "1";
-  const [topics, questions, myTopics] = await Promise.all([listTopics(db), listBoard(db, { topicId, onlyOpen }), getHelperTopicIds(db, user.id)]);
+  const [topics, questions, myTopics, leaders] = await Promise.all([listTopics(db), listBoard(db, { topicId, onlyOpen }), getHelperTopicIds(db, user.id), getLeaderboard(db, user.id)]);
   const href = (t?: number, open = onlyOpen) => `/board?${new URLSearchParams({ ...(t ? { thema: String(t) } : {}), ...(open ? { offen: "1" } : {}) })}`;
   const pill = (on: boolean) => `chip ring-1 transition ${on ? "bg-ink text-white ring-ink" : "bg-white ring-ink/10 hover:ring-cobalt"}`;
 
@@ -51,6 +53,8 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
           <div className="card flex flex-col items-center gap-2 text-center text-muted"><Sprout className="size-8 text-cobalt" aria-hidden />Hier ist es noch ruhig. Trau dich und stell die erste Frage!</div>
         )}
       </div>
+
+      <AwardsBoard variant="full" top={leaders.top} me={leaders.me} topicNames={new Map(topics.map((t) => [t.id, t.name]))} />
     </div>
   );
 }

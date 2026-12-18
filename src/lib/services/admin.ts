@@ -68,6 +68,7 @@ export async function loadSampleContent(db: Db) {
     }).onConflictDoNothing().returning({ id: users.id });
     const id = row?.id ?? (await db.select({ id: users.id }).from(users).where(eq(users.email, u.email)))[0].id;
     ids.push(id);
+    if (u.badges.length) await db.insert(schema.userBadges).values(u.badges.map((badge) => ({ userId: id, badge }))).onConflictDoNothing();
   }
   const hour = 3_600_000;
   for (const q of SAMPLE_QUESTIONS) {

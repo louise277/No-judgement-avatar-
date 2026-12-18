@@ -1,4 +1,4 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as schema from "@/db/schema";
 import { TOPIC_BADGE_THRESHOLD, topicBadgeKey } from "@/lib/gamification";
@@ -41,4 +41,22 @@ export async function getProfile(db: Db, nickname: string) {
     .where(eq(schema.helperTopics.userId, u.id));
   // Die Profilseite zeigt nur, wobei jemand hilft – nie, welche Fragen die Person gestellt hat.
   return { ...u, badges, answersGiven, helpful, helperTopics: helperTopicRows };
+}
+
+/**
+ * Awards Board: Vögel mit den meisten Abzeichen, bei Gleichstand nach Punkten.
+ * Zeigt nur Fantasiename, Avatar, Abzeichen und Punkte – nie Fragen oder E-Mails.
+ */
+export async function getLeaderboard(db: Db, viewerId: number, limit = 10) {
+  const rows = await db.select({
+    id: users.id, nickname: users.nickname, avatar: users.avatar, points: users.points,
+    badgeCount: sql<number>`count(${userBadges.badge})::int`,
+    badges: sql<string[]>`array_agg(${userBadges.badge} order by ${userBadges.awardedAt})`,
+    isSample: sql<boolean>`${users.email} like '%@beispiel.invalid'`,
+  }).from(users).innerJoin(userBadges, eq(userBadges.userId, users.id))
+    .groupBy(users.id)
+    .orderBy(desc(sql`count(${userBadges.badge})`), desc(users.points), asc(users.createdAt));
+
+  const ranked = rows.map(({ id, ...r }, i) => ({ ...r, rank: i + 1, isMe: id === viewerId }));
+  return { top: ranked.slice(0, limit), me: ranked.find((r) => r.isMe && r.rank > limit) ?? null };
 }
